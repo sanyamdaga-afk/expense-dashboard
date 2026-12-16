@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expense Analytics Dashboard (Synthetic Demo)</title>
+<style>
+:root{--red:#c8102e;--ink:#1f2328;--muted:#6b7280;--line:#e7e7e9;--bg:#f6f6f7;--card:#fff;--bud:#9ca3af;--bad:#b42318;--good:#1f7a4d;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body{margin:0}
+header{background:#fff;border-bottom:3px solid var(--red);padding:14px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.brand{display:flex;align-items:baseline;gap:14px}.brand strong{font-size:24px;color:var(--red);letter-spacing:.5px}.brand span{font-size:16px;font-weight:600}
+.tag{font-size:11px;font-weight:700;color:var(--red);background:#fdecef;padding:5px 9px;border-radius:20px}
+.bar{background:#fff;border-bottom:1px solid var(--line);padding:10px 22px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar label{font-size:12px;color:var(--muted);margin-right:4px}
+select,button{font:inherit;font-size:13px;border:1px solid #d4d4d8;background:#fff;border-radius:6px;padding:7px 11px;color:inherit;cursor:pointer}
+button.on{background:var(--red);border-color:var(--red);color:#fff}
+.crumb{font-size:12px;color:var(--muted);padding:8px 22px}.crumb a{color:var(--red);cursor:pointer;text-decoration:underline}
+main{max-width:1400px;margin:auto;padding:6px 22px 30px}
+.grid{display:grid;gap:12px;margin-bottom:12px}.k4{grid-template-columns:repeat(4,1fr)}.c2{grid-template-columns:3fr 2fr}.c2b{grid-template-columns:1fr 1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.card h2{font-size:14px;margin:0 0 2px}.sub{font-size:12px;color:var(--muted);margin-bottom:10px}
+.kl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}.kv{font-size:26px;font-weight:650;margin:6px 0 2px}.ks{font-size:12px;color:var(--muted)}
+.bad{color:var(--bad)}.good{color:var(--good)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:6px}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{font-size:11px;fill:#6b7280}
+.tip{position:fixed;pointer-events:none;background:#111827;color:#fff;font-size:12px;padding:8px 10px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:9;line-height:1.5;max-width:240px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;border-bottom:1px solid #f0f0f2;text-align:right}th:first-child,td:first-child{text-align:left}th{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:600}
+tr.click{cursor:pointer}tr.click:hover{background:#fff5f6}
+.insight{border-left:4px solid var(--red);background:#fff7f8;padding:12px 14px;border-radius:6px;font-size:13px;line-height:1.6;margin-bottom:12px}
+.insight ul{margin:4px 0 0;padding-left:18px}
+.tabs{gap:4px;padding-top:8px;padding-bottom:0;overflow-x:auto;flex-wrap:nowrap}.tab{border:0;border-bottom:3px solid transparent;border-radius:0;padding:9px 12px;font-weight:600;color:var(--muted);white-space:nowrap;background:none}.tab.on{color:var(--red);border-bottom-color:var(--red);background:none}button:disabled{opacity:.4;cursor:default}.ph{font-size:19px;margin:4px 0 12px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{text-align:left}.actions button:after{content:" →";color:var(--red)}.link{border:0;padding:8px 0 0;color:var(--red);background:none}.explain{font-size:13px;line-height:1.6;margin:0 0 10px}.kv2 td{text-align:left;padding:7px 4px}.kv2 td:first-child{color:var(--muted);width:42%}
+.note{font-size:11px;color:var(--muted);text-align:center;margin-top:14px}
+@media(max-width:900px){.k4{grid-template-columns:1fr 1fr}.c2,.c2b{grid-template-columns:1fr}}
+@media(max-width:480px){.actions{grid-template-columns:1fr}header,.bar,main,.crumb{padding-left:12px;padding-right:12px}.kv{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><strong>FP&amp;A</strong><span>Expense Analytics Dashboard</span></div>
+  <span class="tag">● SYNTHETIC DATA · DEMO ONLY</span>
+</header>
+<nav class="bar tabs" id="nav"></nav>
+<div class="bar">
+  <label for="period">Period</label>
+  <select id="period"><option value="ytd">YTD Apr–Nov FY27</option><option value="nov">Nov FY27 (month)</option></select>
+  <span style="width:10px"></span>
+  <label>Group by</label>
+  <button data-v="dept" class="on">By department</button>
+  <button data-v="nature">By expense nature</button>
+  <span style="flex:1"></span>
+  <button id="back">← Back</button><button id="home">Home</button><button id="reset">Reset all</button>
+</div>
+<div class="crumb" id="crumb"></div>
+<main id="app"></main>
+<div class="tip" id="tip"></div>
+<p class="note">All figures are fabricated for demonstration. Not connected to any company data. ₹ in crore.</p>
+
+<script>
+(()=>{
+'use strict';
+const MONTHS=['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'];
+// [dept, nature, line, annualised monthly budget (₹ Cr), variance drift %, cost centre, GL, vendor]
+const LINES=[
+ ['Marketing (A&P)','Advertising','TV & Digital Media',6.0,.14,'CC-6100','620110','Sample Media Agency'],
+ ['Marketing (A&P)','Advertising','Trade Promotions',4.5,.08,'CC-6200','620120','Demo Retail Partners'],
+ ['Marketing (A&P)','Professional Fees','Market Research',0.9,-.10,'CC-6300','620130','Example Insights Ltd'],
+ ['Supply Chain','Logistics','Primary Freight',3.8,.18,'CC-4100','510020','Example Logistics Ltd'],
+ ['Supply Chain','Logistics','Secondary Freight',2.6,.09,'CC-4110','510025','Demo Transport Co'],
+ ['Supply Chain','Facilities','Warehousing',2.2,.05,'CC-4200','510030','Sample Storage Services'],
+ ['Manufacturing','Utilities','Power & Fuel',3.1,.07,'CC-5200','600420','Sample Energy Services'],
+ ['Manufacturing','Repairs','Plant Maintenance',1.6,-.09,'CC-5100','600410','Example Engineering Ltd'],
+ ['Manufacturing','Consumables','Stores & Spares',1.1,-.04,'CC-5300','600430','Demo Supplies Ltd'],
+ ['IT','Technology','Software & Cloud',1.2,.22,'CC-4501','600120','Sample Cloud Solutions'],
+ ['IT','Professional Fees','IT Consulting',0.7,.10,'CC-4502','600130','Example Tech Advisors'],
+ ['Admin','Facilities','Rent & Facilities',1.3,.03,'CC-3100','600210','Sample Facilities Ltd'],
+ ['Admin','Travel','Travel & Conveyance',0.8,-.15,'CC-3300','600230','Demo Travel Co'],
+ ['Admin','Professional Fees','Legal & Audit',0.5,.06,'CC-3200','600220','Example Advisory LLP'],
+ ['HR & IR','People','Recruitment',0.5,-.25,'CC-2100','600310','Sample Talent Services'],
+ ['HR & IR','People','Training',0.4,-.18,'CC-2200','600320','Example Learning Ltd'],
+ ['HR & IR','People','Employee Welfare',0.6,.02,'CC-2300','600330','Demo Welfare Services']
+];
+// deterministic pseudo-random
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const season=[.92,.95,1.0,1.02,1.05,1.12,1.18,1.08]; // festive peak Sep–Oct
+const rows=LINES.map(l=>{
+  const b=season.map(s=>+(l[3]*s).toFixed(3));
+  const a=b.map((x,i)=>+(x*(1+l[4]*(0.55+i*0.09)+(rnd()-.5)*.06)).toFixed(3));
+  return {dept:l[0],nature:l[1],name:l[2],b,a,cc:l[5],gl:l[6],vendor:l[7]};
+});
+
+let state={tab:'overview',view:'dept',sel:null,line:null},hist=[];
+const $=s=>document.querySelector(s);
+const isM=()=>$('#period').value==='nov';
+const sum=arr=>arr.reduce((s,x)=>s+x,0);
+const val=(r,k)=>isM()?r[k][7]:sum(r[k]);
+const fmt=x=>'₹'+Math.abs(x).toFixed(2)+' Cr';
+const sgn=x=>(x>0?'+':x<0?'−':'')+fmt(x);
+const cls=x=>x>0.0005?'bad':x<-0.0005?'good':'';
+const tag=x=>x>0.0005?'▲ Over budget':x<-0.0005?'▼ Under budget':'On budget';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tip=$('#tip');
+function showTip(e,h){tip.innerHTML=h;tip.style.opacity=1;const w=tip.offsetWidth;let x=e.clientX+14;if(x+w>innerWidth-8)x=e.clientX-w-14;tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'}
+function hideTip(){tip.style.opacity=0}
+
+function group(list,key){const m=new Map();list.forEach(r=>{const k=r[key];if(!m.has(k))m.set(k,{name:k,rows:[]});m.get(k).rows.push(r)});
+  return [...m.values()].map(g=>({...g,a:sum(g.rows.map(r=>val(r,'a'))),b:sum(g.rows.map(r=>val(r,'b'))),ma:MONTHS.map((_,i)=>sum(g.rows.map(r=>r.a[i]))),mb:MONTHS.map((_,i)=>sum(g.rows.map(r=>r.b[i])))}))}
+
+function scope(){const key=state.view==='dept'?'dept':'nature';return state.sel?rows.filter(r=>r[key]===state.sel):rows}
+
+function kpis(a,b){const v=a-b,p=b?v/b*100:0;return `<div class="grid k4">
+ <div class="card"><div class="kl">Actual spend</div><div class="kv">${fmt(a)}</div><div class="ks">${isM()?'Nov FY27':'YTD Apr–Nov'}</div></div>
+ <div class="card"><div class="kl">Budget</div><div class="kv">${fmt(b)}</div><div class="ks">Approved FY27 budget</div></div>
+ <div class="card"><div class="kl">Variance</div><div class="kv ${cls(v)}">${sgn(v)}</div><div class="ks ${cls(v)}">${tag(v)}</div></div>
+ <div class="card"><div class="kl">Variance %</div><div class="kv ${cls(v)}">${(p>0?'+':'')+p.toFixed(1)}%</div><div class="ks">Actual vs budget</div></div></div>`}
+
+// Line chart: monthly actual vs budget
+function trend(ma,mb){
+  const W=620,H=230,L=46,R=14,T=12,B=26,max=Math.max(...ma,...mb)*1.1,min=0;
+  const x=i=>L+i*(W-L-R)/(MONTHS.length-1),y=v=>T+(H-T-B)*(1-(v-min)/(max-min));
+  const path=s=>s.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+  const ticks=[0,.25,.5,.75,1].map(t=>max*t);
+  let g=ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="#f0f0f2"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${max<20?t.toFixed(1):t.toFixed(0)}</text>`).join('');
+  g+=MONTHS.map((m,i)=>`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${m}</text>`).join('');
+  g+=`<path d="${path(mb)}" fill="none" stroke="var(--bud)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  g+=`<path d="${path(ma)}" fill="none" stroke="var(--red)" stroke-width="2"/>`;
+  g+=ma.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="var(--red)" stroke="#fff" stroke-width="2"/>`).join('');
+  g+=`<line id="xh" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="#9ca3af" stroke-width="1" opacity="0"/>`;
+  g+=MONTHS.map((m,i)=>`<rect class="hit" data-i="${i}" x="${x(i)-(W-L-R)/14}" y="${T}" width="${(W-L-R)/7}" height="${H-T-B}" fill="transparent"/>`).join('');
+  return {svg:`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly actual vs budget">${g}</svg>`,x,ma,mb};
+}
+
+// Diverging variance bars
+function varBars(items){
+  const W=520,rowH=30,L=150,R=70,H=items.length*rowH+10;
+  const mx=Math.max(.01,...items.map(d=>Math.abs(d.a-d.b)));
+  const mid=L+(W-L-R)/2,sc=v=>v/mx*(W-L-R)/2;
+  let g=`<line x1="${mid}" x2="${mid}" y1="0" y2="${H-6}" stroke="#d4d4d8"/>`;
+  items.forEach((d,i)=>{const v=d.a-d.b,w=Math.max(2,Math.abs(sc(v))),yy=i*rowH+6,x0=v>=0?mid:mid-w;
+    g+=`<g class="vb" data-i="${i}" style="cursor:pointer"><rect x="0" y="${yy-3}" width="${W}" height="${rowH}" fill="transparent"/>
+    <text x="0" y="${yy+15}" style="fill:#1f2328;font-size:12px">${esc(d.name.length>22?d.name.slice(0,21)+'…':d.name)}</text>
+    <rect x="${x0}" y="${yy+3}" width="${w}" height="16" rx="4" fill="${v>=0?'var(--bad)':'var(--good)'}"/>
+    <text x="${v>=0?mid+w+6:mid-w-6}" y="${yy+15}" text-anchor="${v>=0?'start':'end'}" style="fill:#1f2328">${sgn(v).replace(' Cr','')}</text></g>`});
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Variance by item">${g}</svg>`;
+}
+
+// Bridge: budget → actual by group
+function bridge(items,totB,totA){
+  const W=620,H=240,L=40,R=10,T=14,B=46,steps=[{n:'Budget',v:totB,t:'tot'},...items.map(d=>({n:d.name,v:d.a-d.b,t:'d'})),{n:'Actual',v:totA,t:'tot'}];
+  let run=0,lo=Infinity,hi=-Infinity;const bars=steps.map(s=>{let y0,y1;if(s.t==='tot'){y0=0;y1=s.v;run=s.v}else{y0=run;y1=run+s.v;run=y1}lo=Math.min(lo,y0,y1);hi=Math.max(hi,y0,y1);return{...s,y0,y1}});
+  const base=Math.max(0,lo-(hi-lo)*.8),top=hi+(hi-lo)*.15,y=v=>T+(H-T-B)*(1-(v-base)/(top-base));
+  const bw=(W-L-R)/steps.length;let g=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="#d4d4d8"/>`;
+  bars.forEach((s,i)=>{const x=L+i*bw+bw*.15,w=bw*.7,ya=y(Math.max(s.y0,s.y1)),yb=s.t==='tot'?H-B:y(Math.min(s.y0,s.y1)),c=s.t==='tot'?(i?'var(--red)':'var(--bud)'):(s.v>=0?'var(--bad)':'var(--good)');
+    g+=`<rect class="bb" data-i="${i}" x="${x}" y="${ya}" width="${w}" height="${Math.max(2,yb-ya)}" rx="3" fill="${c}"/>`;
+    g+=`<text x="${x+w/2}" y="${ya-5}" text-anchor="middle" style="fill:#1f2328;font-size:10px">${s.t==='tot'?s.v.toFixed(1):(s.v>=0?'+':'−')+Math.abs(s.v).toFixed(1)}</text>`;
+    const lab=s.n.length>11?s.n.slice(0,10)+'…':s.n;g+=`<text x="${x+w/2}" y="${H-B+14}" text-anchor="middle" transform="rotate(-25 ${x+w/2} ${H-B+14})">${esc(lab)}</text>`});
+  return {svg:`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Budget to actual bridge">${g}</svg>`,bars};
+}
+
+const TABS=[['overview','Overview'],['dept','Department deep dive'],['expense','Expense / GL deep dive'],['tx','Transactions']];
+function go(n){hist.push({...state});state={...state,...n};render();scrollTo({top:0,behavior:'smooth'})}
+const keyOf=()=>state.view==='dept'?'dept':'nature';
+const groupWord=()=>state.view==='dept'?'department':'expense nature';
+function lineAgg(r){return {...r,a:val(r,'a'),b:val(r,'b'),rows:[r]}}
+function wireBars(items,onPick){
+  document.querySelectorAll('.vb').forEach(el=>{const d=items[+el.dataset.i],v=d.a-d.b;
+    el.onmousemove=e=>showTip(e,`<b>${esc(d.name)}</b><br>Actual ${fmt(d.a)}<br>Budget ${fmt(d.b)}<br>Variance ${sgn(v)} (${(v/d.b*100).toFixed(1)}%)`);el.onmouseleave=hideTip;
+    if(onPick)el.onclick=()=>{hideTip();onPick(d)}});
+}
+function wireTrend(t,ma,mb,label){
+  const xh=document.querySelector('#xh');
+  document.querySelectorAll('#trend .hit').forEach(el=>{const i=+el.dataset.i;
+    el.onmousemove=e=>{xh.setAttribute('x1',t.x(i));xh.setAttribute('x2',t.x(i));xh.setAttribute('opacity',1);const v=ma[i]-mb[i];
+      showTip(e,`<b>${MONTHS[i]} FY27${label?' · '+esc(label):''}</b><br>Actual ${fmt(ma[i])}<br>Budget ${fmt(mb[i])}<br>Variance ${sgn(v)}`)};
+    el.onmouseleave=()=>{xh.setAttribute('opacity',0);hideTip()}});
+}
+function trendCard(ma,mb,title,label){const t=trend(ma,mb);return {t,html:`<div class="card"><h2>${title}</h2><div class="sub">FY27, ₹ Cr per month · hover for values</div>
+  <div class="legend"><span><i style="background:var(--red)"></i>Actual</span><span><i style="background:var(--bud)"></i>Budget (dashed)</span></div><div id="trend">${t.svg}</div></div>`}}
+function bridgeCard(items,A,Bd,word,pick){const br=bridge(items,Bd,A);return {br,html:`<div class="card"><h2>Budget to actual bridge</h2><div class="sub">How each ${word} moves the total, ₹ Cr${pick?' · click a bar to drill down':''}</div><div id="br">${br.svg}</div></div>`}}
+function wireBridge(br,items,pick){document.querySelectorAll('.bb').forEach(el=>{const s=br.bars[+el.dataset.i];
+  el.onmousemove=e=>showTip(e,`<b>${esc(s.n)}</b><br>${s.t==='tot'?fmt(s.v):sgn(s.v)+(s.v>=0?' overspend':' saving')}`);el.onmouseleave=hideTip;
+  if(s.t!=='tot'&&pick){el.style.cursor='pointer';el.onclick=()=>{hideTip();pick(items[+el.dataset.i-1])}}})}
+function table(items,isLine,pickTxt){const A=sum(items.map(d=>d.a)),Bd=sum(items.map(d=>d.b));
+  return `<table><thead><tr><th>${isLine?'Line':'Name'}</th>${isLine?'<th>CC / GL</th>':''}<th>Actual</th><th>Budget</th><th>Var</th><th>Var %</th></tr></thead><tbody>
+  ${items.map((d,i)=>{const v=d.a-d.b,r=d.rows[0];return `<tr class="click" data-i="${i}"><td>${esc(d.name)}${isLine?`<div style="font-size:11px;color:#6b7280">${esc(r.vendor)}</div>`:''}</td>${isLine?`<td>${r.cc}<br><span style="font-size:11px;color:#6b7280">GL ${r.gl}</span></td>`:''}<td>${d.a.toFixed(2)}</td><td>${d.b.toFixed(2)}</td><td class="${cls(v)}">${(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)}</td><td class="${cls(v)}">${(v>0?'+':'')+(v/d.b*100).toFixed(1)}%</td></tr>`}).join('')}
+  <tr style="font-weight:650"><td>Total</td>${isLine?'<td></td>':''}<td>${A.toFixed(2)}</td><td>${Bd.toFixed(2)}</td><td class="${cls(A-Bd)}">${(A-Bd>0?'+':'−')+Math.abs(A-Bd).toFixed(2)}</td><td class="${cls(A-Bd)}">${(A>Bd?'+':'')+((A-Bd)/Bd*100).toFixed(1)}%</td></tr></tbody></table>`}
+function wireTable(items,pick){document.querySelectorAll('tr.click').forEach(el=>el.onclick=()=>pick(items[+el.dataset.i]))}
+function insight(items,where){const A=sum(items.map(d=>d.a)),Bd=sum(items.map(d=>d.b)),over=items.filter(d=>d.a-d.b>0),under=items.filter(d=>d.a-d.b<0),top=over[0],save=under[under.length-1];
+  return `<div class="insight"><b>${A>Bd?'Spend is running '+fmt(A-Bd)+' over budget':'Spend is '+fmt(Bd-A)+' under budget'}${where?' in '+esc(where):''}.</b><ul>
+   ${top?`<li>Largest overrun: <b>${esc(top.name)}</b> at <span class="bad">${sgn(top.a-top.b)}</span> (${((top.a-top.b)/top.b*100).toFixed(1)}% over).</li>`:''}
+   ${save?`<li>Largest saving: <b>${esc(save.name)}</b> at <span class="good">${sgn(save.a-save.b)}</span>.</li>`:''}
+   <li>${over.length} of ${items.length} items are over budget. Overruns peak in Sep–Oct with festive-season volumes.</li></ul></div>`}
+function picker(title,items,pick,word){$('#app').innerHTML=`<h1 class="ph">${title}</h1><div class="card"><div class="sub">Ranked by variance · red = overspend, green = saving · click to open</div>${varBars(items)}</div>`;wireBars(items,pick)}
+const allLines=()=>rows.map(lineAgg).sort((p,q)=>(q.a-q.b)-(p.a-p.b));
+const lineOf=()=>rows.find(r=>r.name===state.line);
+function txns(r){const out=[];let n=1;const ms=isM()?[7]:MONTHS.map((_,i)=>i);
+  ms.forEach(i=>{const amt=r.a[i],sp=[.45,.33,.22];sp.forEach((p,j)=>{out.push({doc:'DEMO-'+r.gl.slice(-3)+'-'+String(n++).padStart(3,'0'),date:(5+j*9)+'-'+MONTHS[i]+'-'+(i<9?'26':'27'),po:'PO-'+(4500+i*10+j),amt:amt*p})})});return out}
+
+function render(){
+  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===state.view));
+  $('#nav').innerHTML=TABS.map(([k,v])=>`<button data-tab="${k}" class="tab ${state.tab===k?'on':''}">${v}</button>`).join('');
+  $('#nav').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go({tab:b.dataset.tab}));
+  $('#back').disabled=!hist.length;
+  const L=lineOf();
+  $('#crumb').textContent='You are viewing: '+['Total company',state.sel,L&&(!state.sel?L[keyOf()]:null)&&null,L?.name,L?.cc,L?'GL '+L.gl:null,L?.vendor].filter(Boolean).join(' → ');
+  const key=keyOf();
+
+  if(state.tab==='overview'){
+    const items=group(rows,key).sort((p,q)=>(q.a-q.b)-(p.a-p.b)),A=sum(items.map(d=>d.a)),Bd=sum(items.map(d=>d.b));
+    const ma=MONTHS.map((_,i)=>sum(rows.map(r=>r.a[i]))),mb=MONTHS.map((_,i)=>sum(rows.map(r=>r.b[i])));
+    const tc=trendCard(ma,mb,'Monthly spend vs budget'),bc=bridgeCard(items,A,Bd,groupWord(),true);
+    const pick=d=>go({tab:'dept',sel:d.name,line:null});
+    const lines=allLines(),topL=lines[0],saveG=items[items.length-1];
+    $('#app').innerHTML=kpis(A,Bd)+insight(items)+`<div class="grid c2">${tc.html}
+      <div class="card"><h2>Where are we overspending?</h2><div class="sub">Actual minus budget, ₹ Cr · click a ${groupWord()} to investigate</div>${varBars(items)}
+      <h2 style="margin-top:16px">Start your analysis</h2><div class="actions">
+        <button data-q="0">Where did we overspend?</button><button data-q="1">Which expense increased most?</button>
+        <button data-q="2">Show biggest savings</button><button data-q="3">See transactions behind it</button></div></div></div>
+      <div class="grid c2b">${bc.html}<div class="card" style="overflow-x:auto"><h2>Summary table</h2><div class="sub">Click a row to drill down</div>${table(items,false)}</div></div>`;
+    wireTrend(tc.t,ma,mb);wireBars(items,pick);wireBridge(bc.br,items,pick);wireTable(items,pick);
+    const qs=[()=>go({tab:'dept',sel:items[0].name,line:null}),()=>go({tab:'expense',view:'dept',sel:topL.dept,line:topL.name}),()=>go({tab:'dept',sel:saveG.name,line:null}),()=>go({tab:'tx',view:'dept',sel:topL.dept,line:topL.name})];
+    document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>qs[+b.dataset.q]());
+    return;
+  }
+
+  if(state.tab==='dept'){
+    if(!state.sel){const items=group(rows,key).sort((p,q)=>(q.a-q.b)-(p.a-p.b));picker(`Which ${groupWord()} would you like to investigate?`,items,d=>go({sel:d.name,line:null}));return}
+    const list=rows.filter(r=>r[key]===state.sel),items=group(list,'name').sort((p,q)=>(q.a-q.b)-(p.a-p.b)),A=sum(items.map(d=>d.a)),Bd=sum(items.map(d=>d.b));
+    const ma=MONTHS.map((_,i)=>sum(list.map(r=>r.a[i]))),mb=MONTHS.map((_,i)=>sum(list.map(r=>r.b[i])));
+    const tc=trendCard(ma,mb,state.sel+': monthly spend vs budget',state.sel),bc=bridgeCard(items,A,Bd,'expense line',true);
+    const pick=d=>go({tab:'expense',line:d.name});
+    $('#app').innerHTML=`<h1 class="ph">${esc(state.sel)}: what did we spend and why?</h1>`+kpis(A,Bd)+insight(items,state.sel)+`<div class="grid c2">${tc.html}
+      <div class="card"><h2>Which expense lines caused the difference?</h2><div class="sub">Click a line to see cost centre, GL and vendor</div>${varBars(items)}
+      <button class="link" id="chg">← Choose another ${groupWord()}</button></div></div>
+      <div class="grid c2b">${bc.html}<div class="card" style="overflow-x:auto"><h2>Expense lines in ${esc(state.sel)}</h2><div class="sub">Click a row for the GL deep dive</div>${table(items,true)}</div></div>`;
+    wireTrend(tc.t,ma,mb,state.sel);wireBars(items,pick);wireBridge(bc.br,items,pick);wireTable(items,pick);
+    $('#chg').onclick=()=>go({sel:null,line:null});return;
+  }
+
+  if(state.tab==='expense'){
+    if(!L){const base=state.sel?rows.filter(r=>r[key]===state.sel):rows;const items=base.map(lineAgg).sort((p,q)=>(q.a-q.b)-(p.a-p.b));
+      picker(`Which expense line${state.sel?' in '+esc(state.sel):''}?`,items,d=>go({line:d.name,sel:state.sel||d[key]}));return}
+    const a=val(L,'a'),b=val(L,'b'),v=a-b,tc=trendCard(L.a,L.b,L.name+': monthly actual vs budget',L.name);
+    const peak=L.a.reduce((m,x,i)=>x-L.b[i]>L.a[m]-L.b[m]?i:m,0);
+    $('#app').innerHTML=`<h1 class="ph">${esc(L.dept)} → ${esc(L.name)}</h1>`+kpis(a,b)+`<div class="grid c2">${tc.html}
+      <div class="card"><h2>Why did this expense move?</h2><p class="explain">${esc(L.name)} is <b class="${cls(v)}">${sgn(v)}</b> (${(v>0?'+':'')+(v/b*100).toFixed(1)}%) versus budget${isM()?' for November':' year to date'}. The largest monthly gap was in <b>${MONTHS[peak]}</b> at ${sgn(L.a[peak]-L.b[peak])}.</p>
+      <table class="kv2"><tr><td>Department</td><td>${esc(L.dept)}</td></tr><tr><td>Expense nature</td><td>${esc(L.nature)}</td></tr><tr><td>Cost centre</td><td>${L.cc}</td></tr><tr><td>GL account</td><td>${L.gl}</td></tr><tr><td>Main vendor</td><td>${esc(L.vendor)}</td></tr></table>
+      <button class="on" id="tx" style="margin-top:12px">See underlying transactions →</button>
+      <p class="sub" style="margin-top:12px">A positive variance means we spent more than planned. A negative variance means we spent less. All identifiers are fictional.</p></div></div>
+      <div class="card" style="overflow-x:auto"><h2>Month-by-month</h2><div class="sub">₹ Cr</div><table><thead><tr><th>Month</th><th>Actual</th><th>Budget</th><th>Var</th><th>Var %</th></tr></thead><tbody>
+      ${MONTHS.map((m,i)=>{const d=L.a[i]-L.b[i];return `<tr><td>${m} FY27</td><td>${L.a[i].toFixed(2)}</td><td>${L.b[i].toFixed(2)}</td><td class="${cls(d)}">${(d>0?'+':d<0?'−':'')+Math.abs(d).toFixed(2)}</td><td class="${cls(d)}">${(d>0?'+':'')+(d/L.b[i]*100).toFixed(1)}%</td></tr>`}).join('')}</tbody></table></div>`;
+    wireTrend(tc.t,L.a,L.b,L.name);$('#tx').onclick=()=>go({tab:'tx'});return;
+  }
+
+  if(state.tab==='tx'){
+    if(!L){picker('Choose an expense line to see its transactions',allLines(),d=>go({line:d.name,sel:d[key]}));return}
+    const t=txns(L),tot=sum(t.map(x=>x.amt));
+    $('#app').innerHTML=`<h1 class="ph">Transactions · ${esc(L.name)}</h1><div class="card" style="overflow-x:auto"><div class="sub">${t.length} postings · ${isM()?'November FY27':'YTD Apr–Nov FY27'} · ₹ Cr</div>
+      <table><thead><tr><th>Document</th><th>Posting date</th><th>PO</th><th>Cost centre</th><th>GL</th><th>Vendor</th><th>Amount</th></tr></thead><tbody>
+      ${t.map(x=>`<tr><td>${x.doc}</td><td>${x.date}</td><td>${x.po}</td><td>${L.cc}</td><td>${L.gl}</td><td style="text-align:left">${esc(L.vendor)}</td><td>${x.amt.toFixed(3)}</td></tr>`).join('')}
+      <tr style="font-weight:650"><td>Total</td><td></td><td></td><td></td><td></td><td></td><td>${tot.toFixed(2)}</td></tr></tbody></table>
+      <p class="sub" style="margin-top:10px">The fabricated postings add up to the selected line's actual of ${fmt(val(L,'a'))}.</p></div>`;
+    return;
+  }
+}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go({view:b.dataset.v,sel:null,line:null}));
+$('#period').onchange=render;
+$('#back').onclick=()=>{if(hist.length){state=hist.pop();render()}};
+$('#home').onclick=()=>go({tab:'overview',sel:null,line:null});
+$('#reset').onclick=()=>{hist=[];state={tab:'overview',view:'dept',sel:null,line:null};$('#period').value='ytd';render()};
+render();
+})();
+</script>
+</body>
+</html>
